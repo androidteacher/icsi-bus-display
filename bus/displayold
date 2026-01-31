@@ -1,0 +1,23 @@
+<?php require 'db.php'; ?>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bus Display</title>
+    <meta http-equiv="refresh" content="5">
+    <style>
+        body { background-color: black; color: white; font-family: sans-serif; text-align: center; margin-top: 50px; }
+        .bus { padding: 20px; margin: 15px auto; width: 50%; font-size: 2em; border-radius: 10px; }
+        .green { background-color: green; }
+        .red { background-color: red; }
+    </style>
+</head>
+<body>
+<?php
+$buses = $pdo->query("SELECT * FROM bus_status WHERE display_order > 0 ORDER BY display_order ASC")->fetchAll(PDO::FETCH_ASSOC);
+foreach ($buses as $bus) {
+$img = str_replace(' ', '_', $bus['name']) . '.png';
+echo "<div class='bus' style='background-color: {$bus['color']}'><img src='$img' alt='{$bus['name']}' style='height:40px; vertical-align:middle; margin-right:10px;'> {$bus['name']}</div>";}
+?>
+</body>
+</html>
+

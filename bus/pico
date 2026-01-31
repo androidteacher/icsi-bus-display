@@ -1,0 +1,71 @@
+
+<?php
+session_start();
+if (!isset($_SESSION['authenticated'])) {
+    if ($_POST['password'] ?? '' === 'bus') {
+        $_SESSION['authenticated'] = true;
+        header("Location: control.php");
+        exit;
+    } else {
+        echo '<form method="POST"><input type="password" name="password" placeholder="Password"><input type="submit" value="Login"></form>';
+        exit;
+    }
+}
+require 'db.php';
+$buses = $pdo->query("SELECT * FROM bus_status ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC);
+?>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bus Control</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: auto; }
+        .bus-row { display: flex; justify-content: space-between; margin: 10px 0; align-items: center; }
+        .bus-name { padding: 10px; border-radius: 5px; cursor: pointer; min-width: 150px; text-align: center; }
+        .green { background-color: green; color: white; }
+        .red { background-color: red; color: white; }
+    </style>
+</head>
+<body>
+<h2>Bus Control Panel</h2>
+<div id="busList">
+    <?php foreach ($buses as $bus): ?>
+        <div class="bus-row" data-name="<?= $bus['name'] ?>">
+            <div class="bus-name <?= $bus['color'] ?>" onclick="toggleColor(this)"><?= $bus['name'] ?></div>
+            <select onchange="updateOrder()">
+                <?php for ($i = 1; $i <= 7; $i++): ?>
+                    <option value="<?= $i ?>" <?= $bus['display_order'] == $i ? 'selected' : '' ?>><?= $i ?></option>
+                <?php endfor; ?>
+            </select>
+        </div>
+    <?php endforeach; ?>
+</div>
+
+<script>
+function toggleColor(el) {
+    const name = el.textContent;
+    const newColor = el.classList.contains('green') ? 'red' : 'green';
+    fetch('update_color.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: `name=${name}&color=${newColor}`
+    }).then(() => location.reload());
+}
+
+function updateOrder() {
+    const data = [];
+    document.querySelectorAll('.bus-row').forEach(row => {
+        const name = row.dataset.name;
+        const order = row.querySelector('select').value;
+        data.push({ name, order });
+    });
+    fetch('update_order.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    }).then(() => location.reload());
+}
+</script>
+</body>
+</html>
+
